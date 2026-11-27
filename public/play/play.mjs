@@ -1,5 +1,5 @@
 // The archive's browser player: /play/?id=<game id>. The games run on gm-recomp
-// (https://github.com/KurathSec/gm-recomp), whose player bundle is served at /play/gmr/
+// (https://github.com/kureist/gm-recomp), whose player bundle is served at /play/gmr/
 // (see README, "Play in the browser"). This page:
 //  - starts only for a signed-in account allowed to play in the browser (users.play_access,
 //    granted in the admin app; reported by /api/me);

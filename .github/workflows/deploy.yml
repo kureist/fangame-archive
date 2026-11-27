@@ -68,11 +68,11 @@ jobs:
 
       - name: Fetch the Browser Player (gm-recomp)
         # /play/ runs games on gm-recomp's player bundle (README, "Play in the browser"),
-        # published as a release asset of github.com/KurathSec/gm-recomp. The build
+        # published as a release asset of github.com/kureist/gm-recomp. The build
         # (inside the scraper step) copies it into the site; without it the site still
         # deploys and /play/ reports that it cannot start games.
         env:
-          GMR_PLAYER_URL: https://github.com/KurathSec/gm-recomp/releases/latest/download/gm-recomp-player.tar.gz
+          GMR_PLAYER_URL: https://github.com/kureist/gm-recomp/releases/latest/download/gm-recomp-player.tar.gz
         run: |
           tmp=$(mktemp -d)
           if curl -fsSL "$GMR_PLAYER_URL" -o "$tmp/player.tar.gz" && mkdir "$tmp/gmr" && tar -xzf "$tmp/player.tar.gz" -C "$tmp/gmr"; then
