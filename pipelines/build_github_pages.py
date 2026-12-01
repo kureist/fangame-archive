@@ -251,7 +251,8 @@ def main():
     # The browser player (/play/, see README "Play in the browser"): its page, and
     # gm-recomp's player bundle, from GMR_BUNDLE or public/play/gmr (the deploy workflow
     # downloads it there). The page must be cross-origin isolated (also set by
-    # functions/_middleware.js).
+    # functions/_middleware.js, whose headers win: it sends Safari and Firefox on Android
+    # `require-corp` instead of `credentialless`, which they lack).
     play_src = os.path.join(SRC_DIR, "public", "play")
     play_out = os.path.join(DIST_DIR, "play")
     shutil.copytree(play_src, play_out, ignore=shutil.ignore_patterns("gmr"))

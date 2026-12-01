@@ -10,7 +10,10 @@
 //  - keeps the game's saves in the player's account when they are signed in
 //    (/api/saves/:id), and in this browser either way;
 //  - goes back to the archive when the game ends (a game's Esc usually quits it).
-// It is cross-origin isolated (COOP/COEP, see _headers), which the player needs.
+//  - shows the Touch buttons mod's buttons (gm-recomp's touchkeys.mjs), and keeps the
+//    game's size and the sound's volume in this browser (the bar's Size and Volume).
+// It is cross-origin isolated (COOP/COEP, set by functions/_middleware.js: `require-corp`
+// for Safari and Firefox on Android), which the player needs.
 
 import { playGame } from './gmr/src/player.mjs';
 import { importArchive } from './gmr/src/import.mjs';
@@ -26,7 +29,7 @@ const TEXT = {
     back: '← Archive', loading: 'Loading…', step_info: 'Looking up the game…', step_cached: 'Loading the copy kept in this browser…',
     step_download: 'Downloading… {done} / {total} MB', step_import: 'Preparing the game…', step_saves: 'Getting your saves…', step_start: 'Starting…',
     dlg_ok: 'OK', dlg_cancel: 'Cancel', dlg_yes: 'Yes', dlg_no: 'No', dlg_ignore: 'Ignore', dlg_abort: 'Abort',
-    sound_hint: 'Click or press a key to turn on sound', keys: 'Keys', saves: 'Saves', fullscreen: 'Fullscreen (F4)',
+    sound_hint: 'Click, tap or press a key to turn on sound', keys: 'Keys', saves: 'Saves', fullscreen: 'Fullscreen (F4)',
     sync_signin: 'Sign in to keep saves in your account', sync_ok: 'Saves kept in your account', sync_saving: 'Saving to your account…',
     sync_error: 'Saves not in your account: {error}', sync_local: 'Saves kept in this browser',
     err_title: 'This game could not start in the browser', err_nogame: 'There is no such game.', err_engine: 'The browser player does not run {engine} games.',
@@ -41,12 +44,13 @@ const TEXT = {
     km_add: 'Add', km_press: 'Press a key…', km_none: 'as it is', km_other: 'Another game key…', km_press_game: 'Press the game key…',
     km_this: 'This game only', km_all: 'Every game', km_reset: 'Reset', km_cancel: 'Cancel', km_save: 'Save',
     st_storing: 'Storing the save state in this browser…', states: 'States', st_title: 'Save states', st_about: 'Kept in this browser only. {save} saves to the chosen slot, {load} goes back to it.', st_slot: 'Slot {n}', st_empty: 'Empty', st_save: 'Save', st_load: 'Load', st_delete: 'Delete', st_close: 'Close', st_saveKey: 'Save key', st_loadKey: 'Load key', st_press: 'Press a key…', st_saving: 'Saving to slot {n}…', st_saved: 'Saved to slot {n}', st_loading: 'Loading slot {n}…', st_loaded: 'Loaded slot {n}', st_failed: 'Slot {n}: {error}', st_isEmpty: 'Slot {n} is empty', st_notStored: 'Slot {n} could not be kept: {error}',
+    touch: 'Buttons', size_btn: 'Size: {v}', size_fit: 'Fit', size_title: 'Game size', size_about: 'Fit: as large as the window allows. Or choose a size of your own (kept in this browser).', size_limited: 'The window allows {v} at most.', vol: 'Volume', vol_mute: 'Mute', tk_title: 'Touch buttons', tk_about: 'Drag a button to move it, tap it to change it.', tk_landscape: 'Layout for wide screens (turn the screen for the other)', tk_portrait: 'Layout for tall screens (turn the screen for the other)', tk_key: 'Key', tk_size: 'Size', tk_opacity: 'Opacity', tk_add: 'Add a button', tk_remove: 'Remove', tk_reset: 'Reset', tk_done: 'Done', tk_common: 'Common keys', tk_all: 'All keys',
   },
   'zh-CN': {
     back: '← 返回 Archive', loading: '加载中…', step_info: '正在查找游戏…', step_cached: '正在载入本浏览器中保存的副本…',
     step_download: '下载中… {done} / {total} MB', step_import: '正在准备游戏…', step_saves: '正在获取你的存档…', step_start: '正在启动…',
     dlg_ok: '确定', dlg_cancel: '取消', dlg_yes: '是', dlg_no: '否', dlg_ignore: '忽略', dlg_abort: '中止',
-    sound_hint: '点击或按任意键开启声音', keys: '按键', saves: '存档', fullscreen: '全屏 (F4)',
+    sound_hint: '点击、轻触屏幕或按任意键开启声音', keys: '按键', saves: '存档', fullscreen: '全屏 (F4)',
     sync_signin: '登录后可把存档保存在账户中', sync_ok: '存档已保存在你的账户中', sync_saving: '正在保存到账户…',
     sync_error: '存档未能保存到账户：{error}', sync_local: '存档保存在本浏览器中',
     err_title: '这个游戏无法在浏览器中启动', err_nogame: '没有这个游戏。', err_engine: '浏览器游玩不支持 {engine} 游戏。',
@@ -61,12 +65,13 @@ const TEXT = {
     km_add: '添加', km_press: '请按一个键…', km_none: '不变', km_other: '其他游戏按键…', km_press_game: '请按要映射的游戏按键…',
     km_this: '仅这个游戏', km_all: '所有游戏', km_reset: '重置', km_cancel: '取消', km_save: '保存',
     st_storing: '正在把即时存档保存到本浏览器…', states: '即时存档', st_title: '即时存档', st_about: '只保存在本浏览器中。{save} 保存到选中的栏位，{load} 回到它。', st_slot: '栏位 {n}', st_empty: '空', st_save: '保存', st_load: '读取', st_delete: '删除', st_close: '关闭', st_saveKey: '保存键', st_loadKey: '读取键', st_press: '请按一个键…', st_saving: '正在保存到栏位 {n}…', st_saved: '已保存到栏位 {n}', st_loading: '正在读取栏位 {n}…', st_loaded: '已读取栏位 {n}', st_failed: '栏位 {n}：{error}', st_isEmpty: '栏位 {n} 是空的', st_notStored: '栏位 {n} 未能保存：{error}',
+    touch: '虚拟按键', size_btn: '大小：{v}', size_fit: '自适应', size_title: '游戏画面大小', size_about: '自适应：在窗口内尽量放大。也可以自己设定比例（保存在本浏览器中）。', size_limited: '窗口最多只能放到 {v}。', vol: '音量', vol_mute: '静音', tk_title: '虚拟按键', tk_about: '拖动按键可以移动它，点一下可以修改它。', tk_landscape: '横屏布局（把屏幕竖过来可以编辑竖屏布局）', tk_portrait: '竖屏布局（把屏幕横过来可以编辑横屏布局）', tk_key: '按键', tk_size: '大小', tk_opacity: '不透明度', tk_add: '添加按键', tk_remove: '删除', tk_reset: '恢复默认', tk_done: '完成', tk_common: '常用按键', tk_all: '全部按键',
   },
   'zh-TW': {
     back: '← 返回 Archive', loading: '載入中…', step_info: '正在查找遊戲…', step_cached: '正在載入本瀏覽器中保存的副本…',
     step_download: '下載中… {done} / {total} MB', step_import: '正在準備遊戲…', step_saves: '正在取得你的存檔…', step_start: '正在啟動…',
     dlg_ok: '確定', dlg_cancel: '取消', dlg_yes: '是', dlg_no: '否', dlg_ignore: '忽略', dlg_abort: '中止',
-    sound_hint: '點擊或按任意鍵開啟聲音', keys: '按鍵', saves: '存檔', fullscreen: '全螢幕 (F4)',
+    sound_hint: '點擊、輕觸螢幕或按任意鍵開啟聲音', keys: '按鍵', saves: '存檔', fullscreen: '全螢幕 (F4)',
     sync_signin: '登入後可把存檔保存在帳戶中', sync_ok: '存檔已保存在你的帳戶中', sync_saving: '正在保存到帳戶…',
     sync_error: '存檔未能保存到帳戶：{error}', sync_local: '存檔保存在本瀏覽器中',
     err_title: '這個遊戲無法在瀏覽器中啟動', err_nogame: '沒有這個遊戲。', err_engine: '瀏覽器遊玩不支援 {engine} 遊戲。',
@@ -81,12 +86,13 @@ const TEXT = {
     km_add: '新增', km_press: '請按一個鍵…', km_none: '不變', km_other: '其他遊戲按鍵…', km_press_game: '請按要對應的遊戲按鍵…',
     km_this: '僅這個遊戲', km_all: '所有遊戲', km_reset: '重設', km_cancel: '取消', km_save: '保存',
     st_storing: '正在把即時存檔保存到本瀏覽器…', states: '即時存檔', st_title: '即時存檔', st_about: '只保存在本瀏覽器中。{save} 保存到選中的欄位，{load} 回到它。', st_slot: '欄位 {n}', st_empty: '空', st_save: '保存', st_load: '讀取', st_delete: '刪除', st_close: '關閉', st_saveKey: '保存鍵', st_loadKey: '讀取鍵', st_press: '請按一個鍵…', st_saving: '正在保存到欄位 {n}…', st_saved: '已保存到欄位 {n}', st_loading: '正在讀取欄位 {n}…', st_loaded: '已讀取欄位 {n}', st_failed: '欄位 {n}：{error}', st_isEmpty: '欄位 {n} 是空的', st_notStored: '欄位 {n} 未能保存：{error}',
+    touch: '虛擬按鍵', size_btn: '大小：{v}', size_fit: '自動調整', size_title: '遊戲畫面大小', size_about: '自動調整：在視窗內盡量放大。也可以自己設定比例（保存在本瀏覽器中）。', size_limited: '視窗最多只能放到 {v}。', vol: '音量', vol_mute: '靜音', tk_title: '虛擬按鍵', tk_about: '拖動按鍵可以移動它，點一下可以修改它。', tk_landscape: '橫向版面（把螢幕轉成直向可編輯直向版面）', tk_portrait: '直向版面（把螢幕轉成橫向可編輯橫向版面）', tk_key: '按鍵', tk_size: '大小', tk_opacity: '不透明度', tk_add: '新增按鍵', tk_remove: '刪除', tk_reset: '恢復預設', tk_done: '完成', tk_common: '常用按鍵', tk_all: '全部按鍵',
   },
   ja: {
     back: '← Archive に戻る', loading: '読み込み中…', step_info: 'ゲームを探しています…', step_cached: 'このブラウザに保存したコピーを読み込んでいます…',
     step_download: 'ダウンロード中… {done} / {total} MB', step_import: 'ゲームを準備しています…', step_saves: 'セーブデータを取得しています…', step_start: '起動しています…',
     dlg_ok: 'OK', dlg_cancel: 'キャンセル', dlg_yes: 'はい', dlg_no: 'いいえ', dlg_ignore: '無視', dlg_abort: '中止',
-    sound_hint: 'クリックかキーを押すと音が出ます', keys: 'キー', saves: 'セーブ', fullscreen: '全画面 (F4)',
+    sound_hint: 'クリック、タップ、またはキーを押すと音が出ます', keys: 'キー', saves: 'セーブ', fullscreen: '全画面 (F4)',
     sync_signin: 'ログインするとセーブをアカウントに保存できます', sync_ok: 'セーブはアカウントに保存されています', sync_saving: 'アカウントに保存中…',
     sync_error: 'セーブをアカウントに保存できません: {error}', sync_local: 'セーブはこのブラウザに保存されています',
     err_title: 'このゲームはブラウザで起動できませんでした', err_nogame: 'そのゲームはありません。', err_engine: 'ブラウザ版は {engine} のゲームに対応していません。',
@@ -101,12 +107,13 @@ const TEXT = {
     km_add: '追加', km_press: 'キーを押してください…', km_none: 'そのまま', km_other: '別のゲームのキー…', km_press_game: 'ゲームのキーを押してください…',
     km_this: 'このゲームのみ', km_all: 'すべてのゲーム', km_reset: 'リセット', km_cancel: 'キャンセル', km_save: '保存',
     st_storing: 'ステートをこのブラウザに保存しています…', states: 'ステート', st_title: 'ステートセーブ', st_about: 'このブラウザにだけ保存されます。{save} で選んだスロットに保存、{load} でそこへ戻ります。', st_slot: 'スロット {n}', st_empty: '空', st_save: '保存', st_load: '読込', st_delete: '削除', st_close: '閉じる', st_saveKey: '保存キー', st_loadKey: '読込キー', st_press: 'キーを押してください…', st_saving: 'スロット {n} に保存中…', st_saved: 'スロット {n} に保存しました', st_loading: 'スロット {n} を読込中…', st_loaded: 'スロット {n} を読み込みました', st_failed: 'スロット {n}：{error}', st_isEmpty: 'スロット {n} は空です', st_notStored: 'スロット {n} を保存できませんでした：{error}',
+    touch: 'ボタン', size_btn: 'サイズ：{v}', size_fit: '自動', size_title: 'ゲーム画面のサイズ', size_about: '自動：ウィンドウに収まる最大の大きさ。好きな倍率も選べます（このブラウザに保存）。', size_limited: 'このウィンドウでは {v} までです。', vol: '音量', vol_mute: 'ミュート', tk_title: 'タッチボタン', tk_about: 'ボタンはドラッグで移動、タップで変更できます。', tk_landscape: '横画面のレイアウト（画面を縦にするともう一方）', tk_portrait: '縦画面のレイアウト（画面を横にするともう一方）', tk_key: 'キー', tk_size: '大きさ', tk_opacity: '不透明度', tk_add: 'ボタンを追加', tk_remove: '削除', tk_reset: 'リセット', tk_done: '完了', tk_common: 'よく使うキー', tk_all: 'すべてのキー',
   },
   ko: {
     back: '← Archive로 돌아가기', loading: '불러오는 중…', step_info: '게임을 찾는 중…', step_cached: '이 브라우저에 저장된 사본을 불러오는 중…',
     step_download: '다운로드 중… {done} / {total} MB', step_import: '게임을 준비하는 중…', step_saves: '세이브를 가져오는 중…', step_start: '시작하는 중…',
     dlg_ok: '확인', dlg_cancel: '취소', dlg_yes: '예', dlg_no: '아니요', dlg_ignore: '무시', dlg_abort: '중단',
-    sound_hint: '클릭하거나 키를 누르면 소리가 켜집니다', keys: '키', saves: '세이브', fullscreen: '전체 화면 (F4)',
+    sound_hint: '클릭하거나 탭하거나 키를 누르면 소리가 켜집니다', keys: '키', saves: '세이브', fullscreen: '전체 화면 (F4)',
     sync_signin: '로그인하면 세이브를 계정에 보관할 수 있습니다', sync_ok: '세이브가 계정에 보관되어 있습니다', sync_saving: '계정에 저장하는 중…',
     sync_error: '세이브를 계정에 저장하지 못했습니다: {error}', sync_local: '세이브가 이 브라우저에 보관되어 있습니다',
     err_title: '이 게임은 브라우저에서 시작할 수 없습니다', err_nogame: '그런 게임이 없습니다.', err_engine: '브라우저 플레이는 {engine} 게임을 지원하지 않습니다.',
@@ -121,12 +128,13 @@ const TEXT = {
     km_add: '추가', km_press: '키를 누르세요…', km_none: '그대로', km_other: '다른 게임 키…', km_press_game: '게임 키를 누르세요…',
     km_this: '이 게임만', km_all: '모든 게임', km_reset: '초기화', km_cancel: '취소', km_save: '저장',
     st_storing: '세이브 스테이트를 이 브라우저에 저장하는 중…', states: '스테이트', st_title: '세이브 스테이트', st_about: '이 브라우저에만 저장됩니다. {save}로 선택한 슬롯에 저장하고 {load}로 돌아갑니다.', st_slot: '슬롯 {n}', st_empty: '비어 있음', st_save: '저장', st_load: '불러오기', st_delete: '삭제', st_close: '닫기', st_saveKey: '저장 키', st_loadKey: '불러오기 키', st_press: '키를 누르세요…', st_saving: '슬롯 {n}에 저장 중…', st_saved: '슬롯 {n}에 저장했습니다', st_loading: '슬롯 {n} 불러오는 중…', st_loaded: '슬롯 {n}을(를) 불러왔습니다', st_failed: '슬롯 {n}: {error}', st_isEmpty: '슬롯 {n}이(가) 비어 있습니다', st_notStored: '슬롯 {n}을(를) 저장하지 못했습니다: {error}',
+    touch: '버튼', size_btn: '크기: {v}', size_fit: '맞춤', size_title: '게임 화면 크기', size_about: '맞춤: 창에 들어가는 가장 큰 크기. 원하는 배율을 고를 수도 있습니다(이 브라우저에 저장).', size_limited: '이 창에서는 최대 {v}입니다.', vol: '음량', vol_mute: '음소거', tk_title: '터치 버튼', tk_about: '버튼을 끌어서 옮기고, 탭해서 바꿉니다.', tk_landscape: '가로 화면 배치(화면을 세로로 돌리면 다른 배치)', tk_portrait: '세로 화면 배치(화면을 가로로 돌리면 다른 배치)', tk_key: '키', tk_size: '크기', tk_opacity: '불투명도', tk_add: '버튼 추가', tk_remove: '삭제', tk_reset: '초기화', tk_done: '완료', tk_common: '자주 쓰는 키', tk_all: '모든 키',
   },
   ru: {
     back: '← В Archive', loading: 'Загрузка…', step_info: 'Ищем игру…', step_cached: 'Загружаем копию из этого браузера…',
     step_download: 'Скачивание… {done} / {total} МБ', step_import: 'Подготовка игры…', step_saves: 'Получаем ваши сохранения…', step_start: 'Запуск…',
     dlg_ok: 'ОК', dlg_cancel: 'Отмена', dlg_yes: 'Да', dlg_no: 'Нет', dlg_ignore: 'Пропустить', dlg_abort: 'Прервать',
-    sound_hint: 'Щёлкните или нажмите клавишу, чтобы включить звук', keys: 'Клавиши', saves: 'Сохранения', fullscreen: 'Во весь экран (F4)',
+    sound_hint: 'Щёлкните, коснитесь экрана или нажмите клавишу, чтобы включить звук', keys: 'Клавиши', saves: 'Сохранения', fullscreen: 'Во весь экран (F4)',
     sync_signin: 'Войдите, чтобы хранить сохранения в аккаунте', sync_ok: 'Сохранения хранятся в аккаунте', sync_saving: 'Сохраняем в аккаунт…',
     sync_error: 'Сохранения не попали в аккаунт: {error}', sync_local: 'Сохранения хранятся в этом браузере',
     err_title: 'Эту игру не удалось запустить в браузере', err_nogame: 'Такой игры нет.', err_engine: 'Браузерный плеер не запускает игры на {engine}.',
@@ -141,12 +149,13 @@ const TEXT = {
     km_add: 'Добавить', km_press: 'Нажмите клавишу…', km_none: 'как есть', km_other: 'Другая клавиша игры…', km_press_game: 'Нажмите клавишу игры…',
     km_this: 'Только эта игра', km_all: 'Все игры', km_reset: 'Сбросить', km_cancel: 'Отмена', km_save: 'Сохранить',
     st_storing: 'Сохраняем состояние в этом браузере…', states: 'Состояния', st_title: 'Сохранения состояния', st_about: 'Хранятся только в этом браузере. {save} сохраняет в выбранный слот, {load} возвращает к нему.', st_slot: 'Слот {n}', st_empty: 'Пусто', st_save: 'Сохранить', st_load: 'Загрузить', st_delete: 'Удалить', st_close: 'Закрыть', st_saveKey: 'Клавиша сохранения', st_loadKey: 'Клавиша загрузки', st_press: 'Нажмите клавишу…', st_saving: 'Сохранение в слот {n}…', st_saved: 'Сохранено в слот {n}', st_loading: 'Загрузка слота {n}…', st_loaded: 'Слот {n} загружен', st_failed: 'Слот {n}: {error}', st_isEmpty: 'Слот {n} пуст', st_notStored: 'Слот {n} не удалось сохранить: {error}',
+    touch: 'Кнопки', size_btn: 'Размер: {v}', size_fit: 'По окну', size_title: 'Размер игры', size_about: 'По окну: как можно крупнее в окне. Или выберите свой масштаб (хранится в этом браузере).', size_limited: 'Окно позволяет не больше {v}.', vol: 'Громкость', vol_mute: 'Без звука', tk_title: 'Сенсорные кнопки', tk_about: 'Перетащите кнопку, чтобы передвинуть, коснитесь, чтобы изменить.', tk_landscape: 'Раскладка для широкого экрана (поверните экран для другой)', tk_portrait: 'Раскладка для высокого экрана (поверните экран для другой)', tk_key: 'Клавиша', tk_size: 'Размер', tk_opacity: 'Непрозрачность', tk_add: 'Добавить кнопку', tk_remove: 'Удалить', tk_reset: 'Сбросить', tk_done: 'Готово', tk_common: 'Частые клавиши', tk_all: 'Все клавиши',
   },
   fr: {
     back: '← Retour à l\'Archive', loading: 'Chargement…', step_info: 'Recherche du jeu…', step_cached: 'Chargement de la copie gardée dans ce navigateur…',
     step_download: 'Téléchargement… {done} / {total} Mo', step_import: 'Préparation du jeu…', step_saves: 'Récupération de vos sauvegardes…', step_start: 'Démarrage…',
     dlg_ok: 'OK', dlg_cancel: 'Annuler', dlg_yes: 'Oui', dlg_no: 'Non', dlg_ignore: 'Ignorer', dlg_abort: 'Abandonner',
-    sound_hint: 'Cliquez ou appuyez sur une touche pour activer le son', keys: 'Touches', saves: 'Sauvegardes', fullscreen: 'Plein écran (F4)',
+    sound_hint: 'Cliquez, touchez l’écran ou appuyez sur une touche pour activer le son', keys: 'Touches', saves: 'Sauvegardes', fullscreen: 'Plein écran (F4)',
     sync_signin: 'Connectez-vous pour garder vos sauvegardes dans votre compte', sync_ok: 'Sauvegardes gardées dans votre compte', sync_saving: 'Envoi vers votre compte…',
     sync_error: 'Sauvegardes absentes du compte : {error}', sync_local: 'Sauvegardes gardées dans ce navigateur',
     err_title: 'Ce jeu n\'a pas pu démarrer dans le navigateur', err_nogame: 'Ce jeu n\'existe pas.', err_engine: 'Le lecteur du navigateur ne lance pas les jeux {engine}.',
@@ -161,12 +170,13 @@ const TEXT = {
     km_add: 'Ajouter', km_press: 'Appuyez sur une touche…', km_none: 'inchangée', km_other: 'Autre touche du jeu…', km_press_game: 'Appuyez sur la touche du jeu…',
     km_this: 'Ce jeu seulement', km_all: 'Tous les jeux', km_reset: 'Réinitialiser', km_cancel: 'Annuler', km_save: 'Enregistrer',
     st_storing: 'Enregistrement de l’état dans ce navigateur…', states: 'États', st_title: 'Sauvegardes d’état', st_about: 'Gardées dans ce navigateur seulement. {save} enregistre dans l’emplacement choisi, {load} y revient.', st_slot: 'Emplacement {n}', st_empty: 'Vide', st_save: 'Enregistrer', st_load: 'Charger', st_delete: 'Supprimer', st_close: 'Fermer', st_saveKey: 'Touche d’enregistrement', st_loadKey: 'Touche de chargement', st_press: 'Appuyez sur une touche…', st_saving: 'Enregistrement dans l’emplacement {n}…', st_saved: 'Enregistré dans l’emplacement {n}', st_loading: 'Chargement de l’emplacement {n}…', st_loaded: 'Emplacement {n} chargé', st_failed: 'Emplacement {n} : {error}', st_isEmpty: 'L’emplacement {n} est vide', st_notStored: 'L’emplacement {n} n’a pas pu être gardé : {error}',
+    touch: 'Boutons', size_btn: 'Taille : {v}', size_fit: 'Ajustée', size_title: 'Taille du jeu', size_about: 'Ajustée : aussi grand que la fenêtre le permet. Ou choisissez votre propre taille (gardée dans ce navigateur).', size_limited: 'La fenêtre permet au plus {v}.', vol: 'Volume', vol_mute: 'Muet', tk_title: 'Boutons tactiles', tk_about: 'Faites glisser un bouton pour le déplacer, touchez-le pour le modifier.', tk_landscape: 'Disposition pour écran large (tournez l’écran pour l’autre)', tk_portrait: 'Disposition pour écran haut (tournez l’écran pour l’autre)', tk_key: 'Touche', tk_size: 'Taille', tk_opacity: 'Opacité', tk_add: 'Ajouter un bouton', tk_remove: 'Retirer', tk_reset: 'Réinitialiser', tk_done: 'Terminé', tk_common: 'Touches courantes', tk_all: 'Toutes les touches',
   },
   de: {
     back: '← Zurück zum Archive', loading: 'Wird geladen…', step_info: 'Spiel wird gesucht…', step_cached: 'Die in diesem Browser gespeicherte Kopie wird geladen…',
     step_download: 'Download… {done} / {total} MB', step_import: 'Spiel wird vorbereitet…', step_saves: 'Deine Spielstände werden geholt…', step_start: 'Wird gestartet…',
     dlg_ok: 'OK', dlg_cancel: 'Abbrechen', dlg_yes: 'Ja', dlg_no: 'Nein', dlg_ignore: 'Ignorieren', dlg_abort: 'Abbrechen',
-    sound_hint: 'Klicke oder drücke eine Taste, um den Ton einzuschalten', keys: 'Tasten', saves: 'Spielstände', fullscreen: 'Vollbild (F4)',
+    sound_hint: 'Klicke, tippe oder drücke eine Taste, um den Ton einzuschalten', keys: 'Tasten', saves: 'Spielstände', fullscreen: 'Vollbild (F4)',
     sync_signin: 'Melde dich an, um Spielstände im Konto zu behalten', sync_ok: 'Spielstände im Konto gespeichert', sync_saving: 'Wird im Konto gespeichert…',
     sync_error: 'Spielstände nicht im Konto: {error}', sync_local: 'Spielstände in diesem Browser gespeichert',
     err_title: 'Dieses Spiel konnte im Browser nicht starten', err_nogame: 'Dieses Spiel gibt es nicht.', err_engine: 'Der Browser-Player startet keine {engine}-Spiele.',
@@ -181,6 +191,7 @@ const TEXT = {
     km_add: 'Hinzufügen', km_press: 'Drücke eine Taste…', km_none: 'unverändert', km_other: 'Weitere Spieltaste…', km_press_game: 'Drücke die Spieltaste…',
     km_this: 'Nur dieses Spiel', km_all: 'Alle Spiele', km_reset: 'Zurücksetzen', km_cancel: 'Abbrechen', km_save: 'Speichern',
     st_storing: 'Spielzustand wird in diesem Browser gespeichert…', states: 'Zustände', st_title: 'Spielzustände', st_about: 'Nur in diesem Browser gespeichert. {save} speichert im gewählten Platz, {load} kehrt dorthin zurück.', st_slot: 'Platz {n}', st_empty: 'Leer', st_save: 'Speichern', st_load: 'Laden', st_delete: 'Löschen', st_close: 'Schließen', st_saveKey: 'Speichertaste', st_loadKey: 'Ladetaste', st_press: 'Drücke eine Taste…', st_saving: 'Speichere in Platz {n}…', st_saved: 'In Platz {n} gespeichert', st_loading: 'Lade Platz {n}…', st_loaded: 'Platz {n} geladen', st_failed: 'Platz {n}: {error}', st_isEmpty: 'Platz {n} ist leer', st_notStored: 'Platz {n} konnte nicht gespeichert werden: {error}',
+    touch: 'Tasten', size_btn: 'Größe: {v}', size_fit: 'Angepasst', size_title: 'Spielgröße', size_about: 'Angepasst: so groß, wie das Fenster erlaubt. Oder eine eigene Größe wählen (in diesem Browser gespeichert).', size_limited: 'Das Fenster erlaubt höchstens {v}.', vol: 'Lautstärke', vol_mute: 'Stumm', tk_title: 'Touch-Tasten', tk_about: 'Taste ziehen zum Verschieben, antippen zum Ändern.', tk_landscape: 'Anordnung für breite Bildschirme (Bildschirm drehen für die andere)', tk_portrait: 'Anordnung für hohe Bildschirme (Bildschirm drehen für die andere)', tk_key: 'Taste', tk_size: 'Größe', tk_opacity: 'Deckkraft', tk_add: 'Taste hinzufügen', tk_remove: 'Entfernen', tk_reset: 'Zurücksetzen', tk_done: 'Fertig', tk_common: 'Häufige Tasten', tk_all: 'Alle Tasten',
   },
 };
 let lang = 'en';
@@ -216,7 +227,9 @@ const id = Number(new URLSearchParams(location.search).get('id'));
 const slug = `fa-${id}`;
 const PLAYABLE = { 'GameMaker 8': true, 'GameMaker: Studio': true, 'GameMaker: Studio 2': true };
 
-for (const [el, key] of [['back', 'back'], ['keys', 'keys'], ['saves', 'saves'], ['states', 'states'], ['fs', 'fullscreen'], ['hint', 'sound_hint']]) $(el).textContent = t(key);
+for (const [el, key] of [['back', 'back'], ['keys', 'keys'], ['saves', 'saves'], ['states', 'states'], ['touch', 'touch'], ['fs', 'fullscreen'], ['hint', 'sound_hint']]) $(el).textContent = t(key);
+// (an iPhone's browsers have no full screen for a page)
+if (!document.fullscreenEnabled) $('fs').hidden = true;
 $('back').href = `/?game=${id}`;
 
 /** Back to where the game was started from (the archive with its drawer open). */
@@ -238,6 +251,130 @@ $('back').addEventListener('click', (e) => {
     .then(() => sync.flush())
     .finally(back);
 });
+
+// ---- size and volume (the bar's pop-ups; kept in this browser, not in the account) ------
+
+/** A pop-up under a bar button: the button opens and closes it; a click elsewhere or Escape closes it. */
+function popup(button, pop, draw) {
+  const place = () => {
+    const r = button.getBoundingClientRect();
+    pop.style.top = `${Math.round(r.bottom + 6)}px`;
+    pop.style.right = `${Math.max(8, Math.round(innerWidth - r.right))}px`;
+  };
+  const close = () => {
+    pop.hidden = true;
+    button.classList.remove('on');
+  };
+  button.onclick = () => {
+    if (!pop.hidden) return close();
+    draw();
+    pop.hidden = false;
+    button.classList.add('on');
+    place();
+  };
+  addEventListener('pointerdown', (e) => {
+    if (!pop.hidden && !pop.contains(e.target) && !button.contains(e.target)) close();
+  });
+  // (the Escape that closes it does not reach the game, where it usually quits)
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || pop.hidden) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    close();
+  }, true);
+  addEventListener('resize', () => !pop.hidden && place());
+  return { draw: () => !pop.hidden && draw() };
+}
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+// The game's size: null fits it to the window (whole steps in a window, the whole screen in
+// full screen), else a percentage of the game's own resolution, as far as the window allows.
+const SIZE_KEY = 'fa.play.size';
+const size = { want: store.get(SIZE_KEY, null), most: 0, now: 100, refit: () => {} };
+if (size.want != null && !(size.want >= 10 && size.want <= 1000)) size.want = null;
+const sizeLabel = () => ($('size').textContent = t('size_btn', { v: size.want ? `${size.want}%` : t('size_fit') }));
+const sizePop = popup($('size'), $('sizepop'), () => {
+  const pop = $('sizepop');
+  pop.replaceChildren();
+  const fitBtn = el('button', size.want ? null : 'primary', t('size_fit'));
+  fitBtn.type = 'button';
+  fitBtn.onclick = () => setSize(null);
+  const range = Object.assign(el('input'), { type: 'range', min: 25, max: 400, step: 5, value: size.want ?? size.now });
+  const num = Object.assign(el('input', 'pop-num'), { type: 'number', min: 10, max: 1000, step: 5, value: size.want ?? size.now });
+  range.oninput = () => setSize(Number(range.value), true);
+  num.onchange = () => setSize(Number(num.value));
+  const row = el('div', 'pop-row');
+  row.append(fitBtn, range, num, el('span', null, '%'));
+  const note = el('div', 'pop-note');
+  note.hidden = !(size.want && size.want > size.most);
+  note.textContent = t('size_limited', { v: `${size.most}%` });
+  pop.append(el('div', 'pop-title', t('size_title')), el('p', null, t('size_about')), row, note);
+});
+/** A new size (null: fit); `sliding` keeps the pop-up's elements (a slider being dragged). */
+function setSize(v, sliding = false) {
+  size.want = v == null || !Number.isFinite(v) ? null : Math.min(1000, Math.max(10, Math.round(v)));
+  store.set(SIZE_KEY, size.want);
+  sizeLabel();
+  size.refit();
+  if (sliding) {
+    const pop = $('sizepop');
+    const num = pop.querySelector('.pop-num');
+    if (num) num.value = size.want;
+    pop.querySelector('.pop-row .primary')?.classList.remove('primary');
+    const note = pop.querySelector('.pop-note');
+    if (note) {
+      note.hidden = !(size.want > size.most);
+      note.textContent = t('size_limited', { v: `${size.most}%` });
+    }
+  } else sizePop.draw();
+}
+sizeLabel();
+
+// The sound's volume, 0-100 (heard as its square: even steps to the ear), and muted.
+const VOL_KEY = 'fa.play.volume';
+const vol = { level: 100, muted: false, ...store.get(VOL_KEY, {}), apply: () => {} };
+vol.level = Math.min(100, Math.max(0, Math.round(Number(vol.level)) || 0));
+const gainOf = () => (vol.muted ? 0 : (vol.level / 100) ** 2);
+const SPEAKER = '<path d="M11 5 6 9H2v6h4l5 4z"/>';
+const volIcon = (on) =>
+  `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPEAKER}${on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>' : '<path d="m22 9-6 6M16 9l6 6"/>'}</svg>`;
+const volLabel = () => {
+  const on = !vol.muted && vol.level > 0;
+  $('vol').innerHTML = volIcon(on);
+  $('vol').append(el('span', null, on ? `${vol.level}%` : t('vol_mute')));
+  $('vol').title = t('vol');
+};
+function setVolume(level, muted) {
+  vol.level = level;
+  vol.muted = muted;
+  store.set(VOL_KEY, { level, muted });
+  volLabel();
+  vol.apply();
+}
+popup($('vol'), $('volpop'), () => {
+  const pop = $('volpop');
+  pop.replaceChildren();
+  const range = Object.assign(el('input'), { type: 'range', min: 0, max: 100, step: 1, value: vol.level });
+  const value = el('span', 'pop-value', `${vol.level}%`);
+  range.oninput = () => {
+    value.textContent = `${range.value}%`;
+    setVolume(Number(range.value), false);
+    mute.checked = false;
+  };
+  const mute = Object.assign(el('input'), { type: 'checkbox', checked: vol.muted });
+  mute.onchange = () => setVolume(vol.level, mute.checked);
+  const muteLab = el('label', 'pop-check');
+  muteLab.append(mute, ` ${t('vol_mute')}`);
+  const row = el('div', 'pop-row');
+  row.append(range, value);
+  pop.append(el('div', 'pop-title', t('vol')), row, muteLab);
+});
+volLabel();
 
 // ---- status panel -------------------------------------------------------------------------
 
@@ -569,14 +706,22 @@ function start(game) {
   let gameW = 640, gameH = 480;
   const fit = () => {
     const stage = $('stage').getBoundingClientRect();
-    let s = Math.min(stage.width / gameW, stage.height / gameH);
-    // whole steps in the window (even pixels); full screen fills the screen (with Windows'
-    // display scaling a 1080p screen is often under twice a game's height: it stayed 1x)
-    if (s >= 1 && !document.fullscreenElement) s = Math.floor(s);
+    const most = Math.min(stage.width / gameW, stage.height / gameH);
+    let s = most;
+    // the size chosen in the bar (as large as the window allows); else whole steps in the
+    // window (even pixels), and full screen fills the screen (with Windows' display scaling a
+    // 1080p screen is often under twice a game's height: it stayed 1x)
+    if (size.want) s = Math.min(size.want / 100, most);
+    else if (s >= 1 && !document.fullscreenElement) s = Math.floor(s);
+    size.most = Math.floor(most * 100);
+    size.now = Math.round(s * 100);
     screen.style.width = `${Math.max(1, Math.round(gameW * s))}px`;
     screen.style.height = `${Math.max(1, Math.round(gameH * s))}px`;
   };
+  size.refit = fit;
   addEventListener('resize', fit);
+  // (the stage changes size without the window too: the bar wraps, touch buttons go on)
+  new ResizeObserver(fit).observe($('stage'));
   const toggleFullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen?.();
     else document.documentElement.requestFullscreen?.();
@@ -606,6 +751,7 @@ function start(game) {
     instantLoad,
     onStateStored: (n, error) => statesUi?.stored(n, error),
     keymap: loadKeymap(slug).map,
+    volume: gainOf(),
     // F4 is the browser's full screen: a game's own switch only resizes its window here
     pageKeys: { F4: toggleFullscreen },
     onLog(line) {
@@ -648,6 +794,24 @@ function start(game) {
   };
   $('saves').disabled = false;
   $('saves').onclick = () => savesDialog(game);
+  // (an older player bundle has no setVolume: the volume stays as the game plays it)
+  vol.apply = () => player.setVolume?.(gainOf());
+  // the Touch buttons mod: buttons over the game that press keys (gm-recomp's touchkeys.mjs;
+  // loaded only then, and a player bundle without it leaves the game as it is)
+  if (modChoices.TouchKeys?.on) {
+    import('./gmr/src/touchkeys.mjs')
+      .then(({ touchKeys }) => {
+        const keys = ['title', 'about', 'landscape', 'portrait', 'key', 'size', 'opacity', 'add', 'remove', 'reset', 'done', 'common', 'all'];
+        const touch = touchKeys({
+          mount: $('stage'),
+          labels: Object.fromEntries(keys.map((k) => [k, t('tk_' + k)])),
+          onEdit: (on) => $('touch').classList.toggle('on', on),
+        });
+        $('touch').hidden = false;
+        $('touch').onclick = () => touch.edit();
+      })
+      .catch((e) => logLines.push(`touch buttons: ${e}`));
+  }
   if (saveStates) {
     const keys = ['title', 'about', 'slot', 'empty', 'save', 'load', 'delete', 'close', 'saveKey', 'loadKey', 'press', 'saving', 'saved', 'loading', 'loaded', 'failed', 'isEmpty', 'notStored'];
     statesUi = statesPanel({ player, game: slug, mount: $('stage'), labels: Object.fromEntries(keys.map((k) => [k, t('st_' + k)])) });

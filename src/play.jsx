@@ -47,11 +47,12 @@ function handOff(game) {
 // ── Mods ────────────────────────────────────────────────────────────────────
 // gm-recomp's mods (crates/gmmod) that work without anything else to run; `engines`
 // limits a mod or an option to GameMaker 8 ('gm8'), GameMaker: Studio ('gms') or Studio 2
-// ('gms2'). A Studio game compiled with YYC takes only Debug mode and Save states: the
-// player leaves the others out.
+// ('gms2'). A Studio game compiled with YYC takes only Debug mode, Save states and Touch
+// buttons: the player leaves the others out.
 const PLAY_MODS = [
-  // done by the player page, not in the game's files: every engine takes it
+  // done by the player page, not in the game's files: every engine takes them
   { id: 'SaveStates', engines: ['gm8', 'gms', 'gms2'], options: [{ key: 'instantLoad', type: 'bool', def: false }] },
+  { id: 'TouchKeys', engines: ['gm8', 'gms', 'gms2'], options: [] },
   { id: 'debug', engines: ['gms'], options: [{ key: 'noDeath', type: 'bool', def: false }] },
   { id: 'GodMode', engines: ['gm8', 'gms'], options: [] },
   { id: 'CrimsonKid', engines: ['gm8', 'gms'], options: [{ key: 'BowImageSpeed', type: 'number', def: 0.2, step: 0.05 }] },

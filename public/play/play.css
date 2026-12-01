@@ -141,3 +141,62 @@ dialog p { margin: 0; color: var(--muted); }
   background: rgba(20, 20, 24, 0.88); color: #e4e4e7; pointer-events: none;
 }
 .st-notice.st-error { color: #ff9b8f; }
+
+/* the bar's Touch buttons, Size and Volume (play.mjs popup) */
+#bar button.on { border-color: var(--accent); color: var(--accent-text); }
+#vol { gap: 5px; }
+#vol svg { flex: none; }
+.pop {
+  position: fixed; z-index: 20; width: min(340px, calc(100vw - 16px)); padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 8px; color: var(--text); background: var(--panel);
+  border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+.pop p { margin: 0; color: var(--muted); font-size: 12px; }
+.pop-title { font-weight: 600; }
+.pop-row { display: flex; align-items: center; gap: 8px; }
+.pop-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.pop-num { width: 64px; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 3px 6px; }
+.pop-value { min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.pop-note { color: var(--muted); font-size: 12px; }
+.pop-check { display: flex; align-items: center; gap: 6px; }
+
+/* touch buttons (gm-recomp's touchkeys.mjs, the Touch buttons mod); on a tall screen the
+   game goes to the top, over the buttons */
+#stage.tk-tall { align-items: start; }
+#stage.tk-on #hint { top: 14px; bottom: auto; z-index: 5; }
+.tk-layer {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.tk-layer.tk-editing { pointer-events: auto; background: rgba(0, 0, 0, 0.3); }
+.tk-btn {
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center;
+  border-radius: 50%; pointer-events: auto; touch-action: none; opacity: var(--tk-opacity, 0.5);
+  background: rgba(255, 255, 255, 0.15); border: 2px solid rgba(255, 255, 255, 0.8); color: #fff;
+  font-weight: 600; line-height: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.tk-btn.tk-down { background: rgba(255, 255, 255, 0.55); }
+.tk-editing .tk-btn { opacity: 1; border-style: dashed; cursor: move; }
+.tk-editing .tk-btn.tk-selected { border-style: solid; border-color: var(--accent); }
+.tk-panel {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 7;
+  width: min(460px, calc(100% - 16px)); display: flex; flex-direction: column; gap: 8px; padding: 10px 12px;
+  color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+.tk-head { display: flex; align-items: center; justify-content: space-between; }
+.tk-title { font-weight: 600; font-size: 15px; }
+.tk-about { color: var(--muted); font-size: 12px; }
+.tk-row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.tk-field { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.tk-field select { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 3px 6px; }
+.tk-field input[type="range"] { accent-color: var(--accent); width: 110px; }
+
+/* phones (narrow, or short on their side): a tighter bar on one line where it fits; the
+   account note shows only when something is wrong */
+@media (max-width: 640px), (max-height: 500px) {
+  #bar { gap: 6px; padding: 4px 8px; }
+  #bar button { padding: 3px 8px; }
+  #sync:not(.error) { display: none; }
+}

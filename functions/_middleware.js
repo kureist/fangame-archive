@@ -115,15 +115,30 @@ export async function onRequest(context) {
   try {
     const response = await context.next();
     // The browser player's page (/play/, public/play/) is cross-origin isolated, which
-    // running a game needs (SharedArrayBuffer). `credentialless` still lets it load
-    // Clerk and the fonts. Also in the build's _headers.
+    // running a game needs (SharedArrayBuffer); so are its scripts and workers
+    // (/play/gmr/). See coepFor. Also in the build's _headers.
     if (url.pathname === "/play" || url.pathname.startsWith("/play/")) {
       response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
-      response.headers.set("Cross-Origin-Embedder-Policy", "credentialless");
+      response.headers.set("Cross-Origin-Embedder-Policy", coepFor(request.headers.get("User-Agent") || ""));
+      response.headers.append("Vary", "User-Agent");
     }
     return addCorsHeaders(response);
   } catch (err) {
     console.error("Endpoint Execution Error:", err);
     return addCorsHeaders(errorResponse(err.message, 500));
   }
+}
+
+/**
+ * The player page's Cross-Origin-Embedder-Policy. `credentialless` loads Clerk and the
+ * fonts whatever headers they send; Chromium browsers and desktop Firefox have it.
+ * Safari (so every browser on an iPhone or iPad: CriOS, FxiOS and EdgiOS are WebKit too)
+ * and Firefox on Android do not, and stay without isolation under it: they get
+ * `require-corp`, which Clerk and Google Fonts pass as well (they send
+ * Cross-Origin-Resource-Policy: cross-origin).
+ */
+function coepFor(ua) {
+  const chromium = /\bChrome\//.test(ua);
+  const desktopFirefox = /\bFirefox\//.test(ua) && !/Android|Mobile|Tablet/.test(ua);
+  return chromium || desktopFirefox ? "credentialless" : "require-corp";
 }

@@ -5,6 +5,7 @@ import sys
 import json
 import shutil
 import random
+import re
 import urllib.parse
 import urllib.request
 import posixpath
@@ -215,10 +216,15 @@ class RefactoredHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self):
         # The browser player (/play/) needs cross-origin isolation, as in production
-        # (functions/_middleware.js, the build's _headers).
+        # (functions/_middleware.js coepFor: `require-corp` for Safari and Firefox on
+        # Android, which have no `credentialless`).
         if self.path == '/play' or self.path.startswith('/play/'):
+            ua = self.headers.get('User-Agent', '')
+            chromium = re.search(r'\bChrome/', ua)
+            desktop_firefox = re.search(r'\bFirefox/', ua) and not re.search(r'Android|Mobile|Tablet', ua)
             self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
-            self.send_header('Cross-Origin-Embedder-Policy', 'credentialless')
+            self.send_header('Cross-Origin-Embedder-Policy', 'credentialless' if chromium or desktop_firefox else 'require-corp')
+            self.send_header('Vary', 'User-Agent')
         self.send_header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
         self.send_header('Pragma', 'no-cache')
         self.send_header('Expires', '0')
