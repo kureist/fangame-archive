@@ -1,5 +1,36 @@
 [
   {
+    "ver": "2026.056",
+    "date": "2026-12-02",
+    "note": "Play on phones: iPhone support, touch buttons, size and volume",
+    "changes": [
+      [
+        "Fixed",
+        "Play in browser now works in Safari and every other browser on an iPhone or iPad, and in Firefox on Android. Before, the player stopped with \"cross-origin isolation is off\"."
+      ],
+      [
+        "Added",
+        "A Touch buttons mod puts buttons on the screen that press keys, for phones and tablets. It is off by default: turn it on in a game's Mods, or in Settings for every game. The Buttons button in the player's top bar lets you move, resize, add and remove buttons, choose the key each one presses, and set how see-through they are. Wide and tall screens keep a layout each, in this browser, for every game. Several fingers can press at once, and a finger can slide from one button to another. The buttons follow your key mapping, and the save state keys work with them too."
+      ],
+      [
+        "Added",
+        "A Size button in the player's top bar: Fit, or a percentage of the game's own size. A size larger than the window allows stops at the largest that fits, and says so. It is kept in this browser."
+      ],
+      [
+        "Added",
+        "A volume button in the player's top bar, with a slider and Mute. It is kept in this browser."
+      ],
+      [
+        "Fixed",
+        "On phones, tapping the game turns the sound on. Before, the sound could stay off until a key was pressed. The top bar is also more compact on small screens, and Full screen is hidden where the browser cannot do it, as on iPhones."
+      ],
+      [
+        "Fixed",
+        "Some GameMaker: Studio games lost what they had drawn for one frame when they made a new surface while drawing, which showed as a short flicker (for example right after restarting a room)."
+      ]
+    ]
+  },
+  {
     "ver": "2026.055",
     "date": "2026-11-18",
     "note": "Save states keep surfaces and effects",
