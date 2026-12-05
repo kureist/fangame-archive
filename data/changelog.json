@@ -1,5 +1,36 @@
 [
   {
+    "ver": "2026.057",
+    "date": "2026-12-05",
+    "note": "New browser play mods: game speed, rapid fire, jump cancel, teleport",
+    "changes": [
+      [
+        "Added",
+        "A Game speed mod makes a game run faster or slower, from 0.05 to 20 times its speed. The Speed button above the game sets it while you play, with quick choices from 0.1× to 10×. The sound speeds up or slows down with it. The setting is kept in this browser for every game."
+      ],
+      [
+        "Added",
+        "A Rapid fire mod presses keys again and again while you hold them. The Rapid fire button above the game sets which keys (Z at first) and how many frames apart the presses are. It counts the game's own frames, so it stays exact at any game speed."
+      ],
+      [
+        "Added",
+        "A Jump cancel mod (GameMaker 8 games) does the two-Shift jump of I Wanna games with one key (C at first): a jump lower than a one-frame jump. The Jump cancel button above the game sets the key, and how many frames after the jump the second Shift is let go. The sooner, the lower. In I wanna be the clear, a double jump rises 4.1 px when it is 1 frame, 6.0 px at 2 frames and 8.9 px at 4 frames, against 16.2 px for a one-frame jump, and the same every time."
+      ],
+      [
+        "Added",
+        "A Teleport mod for GameMaker 8 and GameMaker: Studio games: a key (T at first, chosen in the game's Mods) puts the player where the mouse pointer is."
+      ],
+      [
+        "Added",
+        "GodMode now also works for GameMaker Studio 2 games (not those compiled with YYC)."
+      ],
+      [
+        "Fixed",
+        "On a narrow phone screen, a setting pop-up opened from a button on the left of the top bar could go past the left edge of the screen. Pop-ups now stay on the screen, and scroll when the window is short."
+      ]
+    ]
+  },
+  {
     "ver": "2026.056",
     "date": "2026-12-02",
     "note": "Play on phones: iPhone support, touch buttons, size and volume",
