@@ -47,14 +47,23 @@ function handOff(game) {
 // ── Mods ────────────────────────────────────────────────────────────────────
 // gm-recomp's mods (crates/gmmod) that work without anything else to run; `engines`
 // limits a mod or an option to GameMaker 8 ('gm8'), GameMaker: Studio ('gms') or Studio 2
-// ('gms2'). A Studio game compiled with YYC takes only Debug mode, Save states and Touch
-// buttons: the player leaves the others out.
+// ('gms2'). A Studio game compiled with YYC takes only Debug mode and the player page's
+// mods (Save states to Jump cancel): the player leaves the others out. An option of type
+// 'key' is a KeyboardEvent.code.
 const PLAY_MODS = [
-  // done by the player page, not in the game's files: every engine takes them
+  // done by the player page, not in the game's files: every engine takes them but Jump
+  // cancel (the last three are set while the game plays: buttons above it). GameMaker:
+  // Studio reads the keys once a frame, and a Shift pressed and let go in one frame is no
+  // press to it: no two-Shift jump there.
   { id: 'SaveStates', engines: ['gm8', 'gms', 'gms2'], options: [{ key: 'instantLoad', type: 'bool', def: false }] },
   { id: 'TouchKeys', engines: ['gm8', 'gms', 'gms2'], options: [] },
+  { id: 'Speed', engines: ['gm8', 'gms', 'gms2'], options: [] },
+  { id: 'RapidFire', engines: ['gm8', 'gms', 'gms2'], options: [] },
+  { id: 'JumpCancel', engines: ['gm8'], options: [] },
   { id: 'debug', engines: ['gms'], options: [{ key: 'noDeath', type: 'bool', def: false }] },
-  { id: 'GodMode', engines: ['gm8', 'gms'], options: [] },
+  // (Studio 2 only in its bytecode, as the rest)
+  { id: 'GodMode', engines: ['gm8', 'gms', 'gms2'], options: [] },
+  { id: 'Teleport', engines: ['gm8', 'gms'], options: [{ key: 'Key', type: 'key', def: 'KeyT' }] },
   { id: 'CrimsonKid', engines: ['gm8', 'gms'], options: [{ key: 'BowImageSpeed', type: 'number', def: 0.2, step: 0.05 }] },
   { id: 'DotKid', engines: ['gm8', 'gms'], options: [{ key: 'ShowOutline', type: 'bool', def: true }] },
   { id: 'DbgHelper', engines: ['gm8', 'gms'], options: [
@@ -69,6 +78,19 @@ const PLAY_MODS = [
 ];
 
 const modKey = (id) => 'gmr.mods.fa-' + id;
+
+// The keys a 'key' option offers (KeyboardEvent.code) and their names.
+const KEY_CHOICES = [
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((c) => ['Key' + c, c]),
+  ...'0123456789'.split('').map((d) => ['Digit' + d, d]),
+  ...Array.from({ length: 12 }, (_, i) => ['F' + (i + 1), 'F' + (i + 1)]),
+  ['Tab', 'Tab'], ['Space', 'Space'], ['Enter', 'Enter'], ['Backspace', 'Backspace'], ['ShiftLeft', 'Left Shift'], ['ShiftRight', 'Right Shift'],
+  ['ControlLeft', 'Left Ctrl'], ['ControlRight', 'Right Ctrl'], ['AltLeft', 'Left Alt'], ['Backquote', '`'], ['Minus', '-'], ['Equal', '='],
+  ['BracketLeft', '['], ['BracketRight', ']'], ['Backslash', '\\'], ['Semicolon', ';'], ['Quote', "'"], ['Comma', ','], ['Period', '.'], ['Slash', '/'],
+  ['Insert', 'Insert'], ['Delete', 'Delete'], ['Home', 'Home'], ['End', 'End'], ['PageUp', 'Page Up'], ['PageDown', 'Page Down'],
+  ['ArrowUp', '↑'], ['ArrowDown', '↓'], ['ArrowLeft', '←'], ['ArrowRight', '→'],
+  ...'0123456789'.split('').map((d) => ['Numpad' + d, 'Numpad ' + d]),
+];
 
 // The mods on by default (My Content › Settings, SettingsView): a game whose own choices
 // were never set (its Mods button) starts from these. Kept in this browser; the play page
@@ -113,6 +135,13 @@ function ModList({ kind, choices, onChange }) {
                 <label key={o.key} className="play-opt">
                   <input type="checkbox" checked={!!v} onChange={(e) => setOption(m, o, e.target.checked)} />
                   <span>{window.t('play.opt.' + o.key)}</span>
+                </label>
+              ) : o.type === 'key' ? (
+                <label key={o.key} className="play-opt">
+                  <span>{window.t('play.opt.' + o.key)}</span>
+                  <select value={v} onChange={(e) => setOption(m, o, e.target.value)}>
+                    {KEY_CHOICES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+                  </select>
                 </label>
               ) : (
                 <label key={o.key} className="play-opt">

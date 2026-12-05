@@ -150,6 +150,7 @@ dialog p { margin: 0; color: var(--muted); }
   position: fixed; z-index: 20; width: min(340px, calc(100vw - 16px)); padding: 12px 14px;
   display: flex; flex-direction: column; gap: 8px; color: var(--text); background: var(--panel);
   border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  overflow-y: auto;
 }
 .pop p { margin: 0; color: var(--muted); font-size: 12px; }
 .pop-title { font-weight: 600; }
@@ -158,6 +159,17 @@ dialog p { margin: 0; color: var(--muted); }
 .pop-num { width: 64px; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 3px 6px; }
 .pop-value { min-width: 38px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 .pop-note { color: var(--muted); font-size: 12px; }
+/* Game speed, Rapid fire and Jump cancel (gm-recomp's tools.mjs editors in the pop-ups) */
+.gt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.gt-presets { display: flex; flex-wrap: wrap; gap: 4px; }
+.gt-presets button { padding: 3px 9px; font-variant-numeric: tabular-nums; }
+.gt-presets .gt-on { border-color: var(--accent); color: var(--accent-text); }
+.gt-num { width: 72px; font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 3px 6px; }
+.gt-key { font: inherit; color: var(--text); background: var(--panel-2); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 3px 6px; max-width: 100%; }
+.gt-note { color: var(--muted); font-size: 12px; }
+.gt-keys { display: flex; flex-wrap: wrap; gap: 4px; }
+.gt-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 3px 1px 9px; border: 1px solid var(--border-strong); border-radius: 999px; }
+.gt-remove { padding: 0 6px; border-radius: 999px; line-height: 1.4; }
 .pop-check { display: flex; align-items: center; gap: 6px; }
 
 /* touch buttons (gm-recomp's touchkeys.mjs, the Touch buttons mod); on a tall screen the
