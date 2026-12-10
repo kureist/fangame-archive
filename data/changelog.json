@@ -1,5 +1,16 @@
 [
   {
+    "ver": "2026.059",
+    "date": "2026-12-10",
+    "note": "Jump cancel for GameMaker: Studio games too",
+    "changes": [
+      [
+        "Changed",
+        "The Jump cancel mod can now be turned on for GameMaker: Studio and GameMaker Studio 2 games as well, not only GameMaker 8 games."
+      ]
+    ]
+  },
+  {
     "ver": "2026.058",
     "date": "2026-12-10",
     "note": "Every mod in view in a game's Mods list",
