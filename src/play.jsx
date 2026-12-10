@@ -51,15 +51,13 @@ function handOff(game) {
 // mods (Save states to Jump cancel): the player leaves the others out. An option of type
 // 'key' is a KeyboardEvent.code.
 const PLAY_MODS = [
-  // done by the player page, not in the game's files: every engine takes them but Jump
-  // cancel (the last three are set while the game plays: buttons above it). GameMaker:
-  // Studio reads the keys once a frame, and a Shift pressed and let go in one frame is no
-  // press to it: no two-Shift jump there.
+  // done by the player page, not in the game's files: every engine takes them (the last
+  // three are set while the game plays: buttons above it)
   { id: 'SaveStates', engines: ['gm8', 'gms', 'gms2'], options: [{ key: 'instantLoad', type: 'bool', def: false }] },
   { id: 'TouchKeys', engines: ['gm8', 'gms', 'gms2'], options: [] },
   { id: 'Speed', engines: ['gm8', 'gms', 'gms2'], options: [] },
   { id: 'RapidFire', engines: ['gm8', 'gms', 'gms2'], options: [] },
-  { id: 'JumpCancel', engines: ['gm8'], options: [] },
+  { id: 'JumpCancel', engines: ['gm8', 'gms', 'gms2'], options: [] },
   { id: 'debug', engines: ['gms'], options: [{ key: 'noDeath', type: 'bool', def: false }] },
   // (Studio 2 only in its bytecode, as the rest)
   { id: 'GodMode', engines: ['gm8', 'gms', 'gms2'], options: [] },
