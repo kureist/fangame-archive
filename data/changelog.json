@@ -1,5 +1,16 @@
 [
   {
+    "ver": "2026.058",
+    "date": "2026-12-10",
+    "note": "Every mod in view in a game's Mods list",
+    "changes": [
+      [
+        "Changed",
+        "A game's Mods list (the Mods button beside Play in browser) now shows one line per mod, so every mod fits in view. Before, each mod's description took several lines, and only about the first five showed without scrolling. A mod's description opens from the ? button beside it. Settings still lists every mod with its description."
+      ]
+    ]
+  },
+  {
     "ver": "2026.057",
     "date": "2026-12-05",
     "note": "New browser play mods: game speed, rapid fire, jump cancel, teleport",
