@@ -105,9 +105,13 @@ const ENGINE_NAMES = { gm8: 'GameMaker 8', gms: 'GameMaker: Studio', gms2: 'Game
 /**
  * Mods to turn on and set: those an engine `kind` takes (a game's), or all of them with
  * the engines each works with (`kind` null: the defaults). `onChange` gets the new choices.
+ * A game's list (the drawer's) is compact, one line a mod, so that all fit in view: a
+ * mod's description opens from its ? button.
  */
 function ModList({ kind, choices, onChange }) {
   const mods = kind ? PLAY_MODS.filter((m) => m.engines.includes(kind)) : PLAY_MODS;
+  const compact = !!kind;
+  const [shown, setShown] = React.useState({});
   const toggle = (m) => {
     const cur = choices[m.id] || {};
     onChange({ ...choices, [m.id]: { ...cur, on: !cur.on } });
@@ -119,14 +123,28 @@ function ModList({ kind, choices, onChange }) {
   return mods.map((m) => {
     const c = choices[m.id] || {};
     const opts = m.options.filter((o) => !kind || !o.engines || o.engines.includes(kind));
+    const about = window.t('play.mod.' + m.id + '.about');
+    const open = !!shown[m.id];
     return (
       <div key={m.id} className={'play-mod' + (c.on ? ' on' : '')}>
-        <label className="play-mod-head">
-          <input type="checkbox" checked={!!c.on} onChange={() => toggle(m)} />
-          <span className="play-mod-name">{window.t('play.mod.' + m.id)}</span>
-          {!kind && <span className="play-mod-engines">{m.engines.map((e) => ENGINE_NAMES[e]).join(' · ')}</span>}
-        </label>
-        <div className="play-mod-about">{window.t('play.mod.' + m.id + '.about')}</div>
+        {compact ? (
+          <div className="play-mod-head">
+            <label className="play-mod-label">
+              <input type="checkbox" checked={!!c.on} onChange={() => toggle(m)} />
+              <span className="play-mod-name">{window.t('play.mod.' + m.id)}</span>
+            </label>
+            <button type="button" className={'play-mod-info' + (open ? ' open' : '')} aria-expanded={open}
+                    aria-label={window.t('play.mod_info')} title={about}
+                    onClick={() => setShown({ ...shown, [m.id]: !open })}>?</button>
+          </div>
+        ) : (
+          <label className="play-mod-head">
+            <input type="checkbox" checked={!!c.on} onChange={() => toggle(m)} />
+            <span className="play-mod-name">{window.t('play.mod.' + m.id)}</span>
+            <span className="play-mod-engines">{m.engines.map((e) => ENGINE_NAMES[e]).join(' · ')}</span>
+          </label>
+        )}
+        {(!compact || open) && <div className="play-mod-about">{about}</div>}
         {c.on && opts.length > 0 && (
           <div className="play-mod-opts">
             {opts.map((o) => {
